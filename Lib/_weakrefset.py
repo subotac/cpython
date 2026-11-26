@@ -108,7 +108,11 @@ class WeakSet:
     def intersection_update(self, other):
         self.__iand__(other)
     def __iand__(self, other):
-        self.data.intersection_update(ref(item) for item in other)
+        self.data.intersection_update(ref(item, self._remove) for item in other)
+        # A temporary can die before the resulting references are installed.
+        self.data.difference_update(
+            itemref for itemref in self.data.copy() if itemref() is None
+        )
         return self
 
     def issubset(self, other):
@@ -142,7 +146,11 @@ class WeakSet:
         if self is other:
             self.data.clear()
         else:
-            self.data.symmetric_difference_update(ref(item, self._remove) for item in other)
+            other_refs = {ref(item, self._remove) for item in other}
+            self.data.symmetric_difference_update(other_refs)
+            self.data.difference_update(
+                itemref for itemref in other_refs if itemref() is None
+            )
         return self
 
     def union(self, other):

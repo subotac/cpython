@@ -286,6 +286,29 @@ class TestWeakSet(unittest.TestCase):
             else:
                 self.assertNotIn(c, self.s)
 
+    def test_intersection_update_removes_dead_item(self):
+        item = ustr('a')
+        s = WeakSet([item])
+        s &= [item]
+        del item
+        support.gc_collect()
+        self.assertEqual(len(s), 0)
+
+    def test_intersection_update_with_equal_temporary_item(self):
+        item = ustr('a')
+        s = WeakSet([item])
+        s.intersection_update(map(ustr, 'a'))
+        support.gc_collect()
+        self.assertEqual(len(s), len(list(s)))
+
+    def test_symmetric_difference_update_with_temporary_item(self):
+        item = ustr('a')
+        s = WeakSet([item])
+        s ^= map(ustr, 'b')
+        support.gc_collect()
+        self.assertEqual(list(s), [item])
+        self.assertEqual(len(s), 1)
+
     def test_difference_update(self):
         retval = self.s.difference_update(self.items2)
         self.assertEqual(retval, None)

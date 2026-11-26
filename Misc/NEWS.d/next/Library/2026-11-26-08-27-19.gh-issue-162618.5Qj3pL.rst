@@ -1,0 +1,2 @@
+Fix dead references left behind by in-place intersection and symmetric
+difference on :class:`weakref.WeakSet`.
