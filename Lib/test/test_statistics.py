@@ -2213,6 +2213,20 @@ class TestSqrtHelpers(unittest.TestCase):
         self.assertEqual(statistics._decimal_sqrt_of_frac(-2, -1), statistics._decimal_sqrt_of_frac(2, 1))
 
 
+    def test_decimal_sqrt_of_frac_ties(self):
+        for prec, rounding, twice_root, expected in [
+            (2, decimal.ROUND_HALF_EVEN, 23, 12),
+            (2, decimal.ROUND_HALF_EVEN, 25, 12),
+            (1, decimal.ROUND_HALF_EVEN, 19, 10),
+            (1, decimal.ROUND_UP, 19, 10),
+        ]:
+            with self.subTest(prec=prec, rounding=rounding, twice_root=twice_root):
+                with decimal.localcontext(decimal.DefaultContext,
+                                          prec=prec, rounding=rounding):
+                    root = statistics._decimal_sqrt_of_frac(twice_root**2, 4)
+                    self.assertEqual(root, Decimal(expected))
+
+
 class TestStdev(VarianceStdevMixin, NumericTestCase):
     # Tests for sample standard deviation.
     def setUp(self):

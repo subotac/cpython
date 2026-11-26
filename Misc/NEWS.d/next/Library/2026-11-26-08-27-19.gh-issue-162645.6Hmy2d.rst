@@ -1,0 +1,2 @@
+Correctly round Decimal ties to even in :func:`statistics.stdev` and
+:func:`statistics.pstdev`.

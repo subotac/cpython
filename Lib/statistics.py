@@ -1736,17 +1736,20 @@ def _decimal_sqrt_of_frac(n: int, m: int) -> Decimal:
     root = (Decimal(n) / Decimal(m)).sqrt()
     nr, dr = root.as_integer_ratio()
 
-    plus = root.next_plus()
-    np, dp = plus.as_integer_ratio()
-    # test: n / m > ((root + plus) / 2) ** 2
-    if 4 * n * (dr*dp)**2 > m * (dr*np + dp*nr)**2:
-        return plus
-
-    minus = root.next_minus()
-    nm, dm = minus.as_integer_ratio()
-    # test: n / m < ((root + minus) / 2) ** 2
-    if 4 * n * (dr*dm)**2 < m * (dr*nm + dm*nr)**2:
-        return minus
+    for neighbor, direction in ((root.next_plus(), 1), (root.next_minus(), -1)):
+        nn, dn = neighbor.as_integer_ratio()
+        # Compare n / m with ((root + neighbor) / 2) ** 2 exactly.
+        delta = 4 * n * (dr*dn)**2 - m * (dr*nn + dn*nr)**2
+        if direction * delta > 0:
+            return neighbor
+        if delta == 0:
+            root_tuple = root.as_tuple()
+            # At a power of ten the exponents may differ. An extra
+            # trailing zero at the finer exponent makes the root even.
+            if (root_tuple.exponent <= neighbor.as_tuple().exponent
+                    and root_tuple.digits[-1] % 2):
+                return neighbor
+            return root
 
     return root
 
